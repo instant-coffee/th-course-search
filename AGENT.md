@@ -17,6 +17,7 @@
 - Import React from 'react' (no default React import needed)
 - Use .tsx for components, .ts for utilities
 - CSS modules or global CSS in separate .css files
-- Prefer function declarations over arrow functions for components
+<!-- - Prefer function declarations over arrow functions for components -->
+- Use functional programming principles
 - Use absolute imports, include .tsx extension in imports
 - Follow ESLint config: recommended + TypeScript + React hooks + React refresh

@@ -1,35 +1,58 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { searchCourseTree } from './services/courseApi.ts';
+import { buildTree, flattenTree } from './utils/treeBuilder.ts';
+import CourseTreeDisplay from './components/CourseTreeDisplay.tsx';
+import type { TreeNode } from './types.ts';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<TreeNode[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    if (!query.trim()) return;
+
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const items = await searchCourseTree(query);
+      const tree = buildTree(items);
+      const flattenedTree = flattenTree(tree);
+      setResults(flattenedTree);
+    } catch {
+      setError('Failed to search courses. Please try again.');
+      setResults([]);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+    <div className="app">
+      <h1>Course Tree Search</h1>
+      
+      <form onSubmit={handleSearch} className="search-form">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Enter search term..."
+          className="search-input"
+        />
+        <button type="submit" disabled={loading} className="search-button">
+          {loading ? 'Searching...' : 'Search'}
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+      </form>
+
+      {error && <div className="error">{error}</div>}
+      
+      <CourseTreeDisplay nodes={results} />
+    </div>
+  );
 }
 
-export default App
+export default App;
