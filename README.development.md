@@ -136,3 +136,20 @@ useEffect(() => {
 - [ ] Add accessibility features (ARIA labels)
 - [ ] Consider adding search history
 - [ ] Persist dark mode preference in localStorage
+
+### NOTES
+
+### Changes Made:
+
+- Added `hasSearched` prop to `CourseTreeDisplay` component
+- Updated `App.tsx` to track search state and pass it down
+- Modified display logic:
+  - Shows nothing (`null`) when no results and no search performed
+  - Shows "No results found" only when search was performed but returned empty results
+  - Shows results normally when data exists
+- Added comprehensive tests covering all scenarios
+
+No search performed + no results = renders nothing
+Search performed + no results = shows "No results found"
+Has results = shows results regardless of search state
+

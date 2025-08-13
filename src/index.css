@@ -36,18 +36,27 @@ h1 {
 }
 
 button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
   cursor: pointer;
-  transition: border-color 0.25s;
+  /* background-color: #934af4; */
+  border: 1px solid #934af4;
+  border-radius: 30px;
+  color: #fff;
+  display: inline-block;
+  font-family: Source Sans Pro, Helvetica, Arial, sans-serif;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 10px 20px;
+  text-align: center;
+  transition: all .25s ease;
+  width: 100%;
+  max-width: 125px;
 }
 button:hover {
-  border-color: #646cff;
+  background-color: #fff;
+  border: 1px solid #934af4;
+  color: #934af4;
+  outline: none;
 }
 button:focus,
 button:focus-visible {
@@ -63,6 +72,6 @@ button:focus-visible {
     color: #747bff;
   }
   button {
-    background-color: #f9f9f9;
+    /* background-color: #f9f9f9; */
   }
 }

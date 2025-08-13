@@ -3,15 +3,20 @@ import type { TreeNode } from '../types.ts';
 
 interface CourseTreeDisplayProps {
   nodes: TreeNode[];
+  hasSearched: boolean;
 }
 
-function CourseTreeDisplay({ nodes }: CourseTreeDisplayProps) {
-  if (nodes.length === 0) {
+function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
+  if (nodes.length === 0 && hasSearched) {
     return (
       <div className="text-gray-500 dark:text-gray-400 text-center py-8 bg-gray-50 dark:bg-gray-800 rounded-lg">
         No results found.
       </div>
     );
+  }
+
+  if (nodes.length === 0) {
+    return null;
   }
 
   return (

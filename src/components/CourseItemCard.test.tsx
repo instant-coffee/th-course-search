@@ -30,13 +30,16 @@ describe('CourseItemCard', () => {
     expect(screen.getByText('Test Course Item')).toBeInTheDocument();
   });
 
-  it('displays no hyphens for depth 0', () => {
+  it('displays no hyphens for depth 0 and applies parent styling', () => {
     render(<CourseItemCard node={mockTreeNode} />);
     
     const container = screen.getByText('Test Course Item').parentElement;
     expect(container).toBeInTheDocument();
     // Should not have any hyphens for depth 0
     expect(container?.textContent).not.toMatch(/-/);
+    
+    // Check parent node styling
+    expect(container).toHaveClass('bg-primary', 'text-white', 'p-2', 'font-semibold');
   });
 
   it('displays correct number of hyphens for nested items', () => {
@@ -48,10 +51,25 @@ describe('CourseItemCard', () => {
     expect(container?.textContent).toBe('-- Nested Course Item');
   });
 
-  it('applies correct CSS classes', () => {
+  it('applies correct CSS classes for parent nodes', () => {
     render(<CourseItemCard node={mockTreeNode} />);
     
     const container = screen.getByText('Test Course Item').parentElement;
+    expect(container).toHaveClass(
+      'bg-primary',
+      'text-white',
+      'p-2',
+      'font-semibold',
+      'hover:bg-purple-600',
+      'rounded',
+      'transition-colors'
+    );
+  });
+
+  it('applies correct CSS classes for child nodes', () => {
+    render(<CourseItemCard node={mockNestedTreeNode} />);
+    
+    const container = screen.getByText('Nested Course Item').parentElement;
     expect(container).toHaveClass(
       'text-gray-700', 
       'dark:text-gray-300', 
@@ -64,10 +82,18 @@ describe('CourseItemCard', () => {
     );
   });
 
-  it('renders depth indicators with correct styling', () => {
+  it('renders depth indicators with correct styling for child nodes', () => {
     render(<CourseItemCard node={mockNestedTreeNode} />);
     
     const depthSpan = screen.getByText('--');
     expect(depthSpan).toHaveClass('text-gray-400', 'dark:text-gray-500');
+  });
+
+  it('renders parent nodes with primary background styling', () => {
+    render(<CourseItemCard node={mockTreeNode} />);
+    
+    // Parent nodes should have primary background and white text
+    const container = screen.getByText('Test Course Item').parentElement;
+    expect(container).toHaveClass('bg-primary', 'text-white');
   });
 });
