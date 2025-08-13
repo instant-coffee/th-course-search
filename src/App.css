@@ -1,57 +1,8 @@
-.app {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem;
-}
+@import "tailwindcss";
 
-.search-form {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  align-items: center;
-}
-
-.search-input {
-  flex: 1;
-  padding: 0.75rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 1rem;
-}
-
-.search-button {
-  padding: 0.75rem 1.5rem;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.search-button:hover:not(:disabled) {
-  background-color: #0056b3;
-}
-
-.search-button:disabled {
-  background-color: #6c757d;
-  cursor: not-allowed;
-}
-
-.error {
-  color: #dc3545;
-  background-color: #f8d7da;
-  padding: 0.75rem;
-  border: 1px solid #f5c6cb;
-  border-radius: 4px;
-  margin-bottom: 1rem;
-}
-
-.course-tree {
-  font-family: monospace;
-  white-space: pre;
-}
-
-.tree-item {
-  margin-bottom: 0.25rem;
+@theme {
+  --color-primary: #934af4;
+  --color-purple: #934af4;
+  --color-pink: #E5166B;
+  --color-green: #08D493;
 }

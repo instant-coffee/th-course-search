@@ -85,10 +85,54 @@ Following requirements for hierarchical display:
 - Number of hyphens = depth level
 - Children appear immediately after their parent
 
-### Next Steps
+## TailwindCSS Integration (2025-01-13)
 
+### What We Added
+- **TailwindCSS Setup**: Imported Tailwind via `@import "tailwindcss"` in App.css
+- **Custom Theme Colors**: Added primary purple (#934af4), pink (#E5166B), and green (#08D493) theme colors
+- **Dark Mode Toggle**: State-managed theme switching with React hooks
+- **Responsive Design**: Utility-first responsive layout with Tailwind classes
+
+### What We Updated
+- **App Component**: Replaced custom CSS with Tailwind utility classes
+- **CourseTreeDisplay**: Enhanced with dark mode support and improved visual hierarchy
+- **Styling System**: Migrated from custom CSS to Tailwind's utility-first approach
+
+### Implementation Decisions & Coding Style
+
+#### 1. Utility-First CSS Approach
+**Decision**: Replaced custom CSS classes with Tailwind utilities
+**Reason**: Better maintainability, consistent design system, and smaller bundle size
+**Reference**: [Tailwind Utility-First](https://tailwindcss.com/docs/utility-first)
+
+#### 2. Dark Mode Implementation
+**Decision**: Used class-based dark mode with React state management
+```typescript
+useEffect(() => {
+  if (darkMode) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+}, [darkMode]);
+```
+**Reason**: Provides instant theme switching without page reload
+**Reference**: [Tailwind Dark Mode](https://tailwindcss.com/docs/dark-mode)
+
+#### 3. Custom Theme Integration
+**Decision**: Used `@theme` directive to define brand colors
+**Reason**: Maintains design consistency while leveraging Tailwind's color system
+**Reference**: [Tailwind Theme Configuration](https://tailwindcss.com/docs/theme)
+
+#### 4. Accessibility Considerations
+**Decision**: Added focus states, proper contrast ratios, and transition animations
+**Reason**: Ensures usability across different user needs and preferences
+**Reference**: [WCAG Color Contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html)
+
+### Next Steps
 - [ ] Test with real API endpoint
 - [ ] Add loading spinners
 - [ ] Implement search result filtering
 - [ ] Add accessibility features (ARIA labels)
 - [ ] Consider adding search history
+- [ ] Persist dark mode preference in localStorage
