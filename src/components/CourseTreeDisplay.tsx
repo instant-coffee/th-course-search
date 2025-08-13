@@ -1,3 +1,4 @@
+import CourseItemCard from './CourseItemCard.tsx';
 import type { TreeNode } from '../types.ts';
 
 interface CourseTreeDisplayProps {
@@ -18,16 +19,7 @@ function CourseTreeDisplay({ nodes }: CourseTreeDisplayProps) {
       <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200">Search Results</h2>
       <div className="font-mono space-y-1 text-sm">
         {nodes.map(node => (
-          <div 
-            key={node.item.id} 
-            className="text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded transition-colors"
-          >
-            <span className="text-gray-400 dark:text-gray-500">
-              {'-'.repeat(node.depth)}
-            </span>
-            {node.depth > 0 && ' '}
-            <span>{node.item.name}</span>
-          </div>
+          <CourseItemCard key={node.item.id} node={node} />
         ))}
       </div>
     </div>
