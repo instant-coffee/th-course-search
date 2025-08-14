@@ -1,5 +1,10 @@
 import type { CourseItem, TreeNode } from '../types.ts';
 
+function extractModuleNumber(name: string): number {
+  const match = name.match(/Module (\d+):/);
+  return match ? parseInt(match[1], 10) : Infinity; // Non-modules go to end
+}
+
 export function buildTree(items: CourseItem[]): TreeNode[] {
   const itemMap = new Map<number, CourseItem>();
   const childrenMap = new Map<number, CourseItem[]>();
@@ -22,9 +27,15 @@ export function buildTree(items: CourseItem[]): TreeNode[] {
     };
   }
 
-  // Start with root items (parent_id: 0)
+  // Start with root items (parent_id: 0) and sort them by module number
   const rootItems = childrenMap.get(0) || [];
-  return rootItems.map(item => createTreeNode(item, 0));
+  const sortedRootItems = rootItems.sort((a, b) => {
+    const moduleNumA = extractModuleNumber(a.name);
+    const moduleNumB = extractModuleNumber(b.name);
+    return moduleNumA - moduleNumB;
+  });
+  
+  return sortedRootItems.map(item => createTreeNode(item, 0));
 }
 
 export function flattenTree(nodes: TreeNode[]): TreeNode[] {

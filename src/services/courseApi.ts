@@ -1,5 +1,5 @@
 import type { CourseItem } from '../types.ts';
-import { RESPONSE, MODULE13 } from './stubbedResponse.ts';
+import { RESPONSE } from './stubbedResponse.ts';
 
 // const API_BASE_URL = 'https://coursetreesearch-service-sandbox.dev.tophat.com';
 
@@ -7,7 +7,7 @@ export async function searchCourseTree(query: string): Promise<CourseItem[]> {
   console.log("🚀 ~ searchCourseTree ~ query:", query);
   
   // Return stubbed data for debugging
-  return query === 'mod' ? MODULE13 : RESPONSE
+  return RESPONSE;
   
   // Uncomment below to use real API
 //   const response = await fetch(`${API_BASE_URL}/?query=${encodeURIComponent(query)}`);

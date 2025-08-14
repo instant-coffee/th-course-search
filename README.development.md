@@ -217,3 +217,31 @@ State Management:
 - Ancestor checking: Ensures proper nested visibility logic
 - Click handling: Only items with children are clickable
 
+✅ Collapsible Course Tree:
+Interactive Features:
+
+- Click to expand: Parent modules show ▶ arrow and expand on click
+- Sliding animation: Children slide in from left with 300ms transition
+- Multi-level support: Each level can be expanded/collapsed independently
+- Visual hierarchy: Parent modules with purple background, children indented with border
+
+State Management:
+
+- Expandable tracking using Set for efficient lookups
+- Ancestor visibility logic ensuring proper nested display
+- Click handling only for items with children
+
+✅ Numerical Module Sorting:
+Sorting Logic:
+
+- Module number extraction: Regex /Module (\d+):/ extracts numbers
+- Numerical ordering: Module 1, Module 2, Module 3, etc.
+- Non-module placement: Items without module numbers appear at end
+- Parent-only sorting: Only affects top-level items (depth 0)
+
+Implementation:
+
+- Added extractModuleNumber() function in treeBuilder.ts
+- Sort during tree building before creating TreeNode objects
+- Maintains child order within each parent
+

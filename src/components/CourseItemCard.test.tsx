@@ -45,7 +45,7 @@ describe('CourseItemCard', () => {
     expect(screen.getByText('▶')).toBeInTheDocument();
     
     // Check parent node styling
-    expect(container).toHaveClass('bg-primary', 'text-white', 'p-2', 'font-semibold');
+    expect(container).toHaveClass('bg-primary', 'text-white', 'p-5', 'font-semibold');
   });
 
   it('displays correct number of hyphens for nested items', () => {
@@ -64,7 +64,7 @@ describe('CourseItemCard', () => {
     expect(container).toHaveClass(
       'bg-primary',
       'text-white',
-      'p-2',
+      'p-5',
       'font-semibold',
       'hover:bg-purple-600',
       'rounded',
@@ -78,13 +78,13 @@ describe('CourseItemCard', () => {
     const container = screen.getByText('Nested Course Item').parentElement?.parentElement;
     expect(container).toHaveClass(
       'text-gray-700', 
-      'hover:bg-gray-100', 
+      'bg-gray-100',
+      'hover:bg-gray-200', 
       'px-3', 
-      'py-1', 
+      'py-2', 
       'rounded', 
       'cursor-default',
-      'ml-4',
-      'border-l-2'
+      'animate-slide-in'
     );
   });
 
