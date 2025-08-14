@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Navigation from './components/Navigation.tsx';
 import SearchForm from './components/SearchForm.tsx';
 import CourseTreeDisplay from './components/CourseTreeDisplay.tsx';
 import type { TreeNode } from './types.ts';
@@ -10,11 +11,9 @@ function App() {
   const [hasSearched, setHasSearched] = useState(false);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900">
-      <div className="max-w-4xl mx-auto p-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-primary">Course Tree Search</h1>
-        </div>
+    <div className="min-h-screen bg-white text-gray-900 w-screen">
+      <Navigation />
+      <div className="px-4 py-6 sm:px-6 lg:px-8 flex flex-col w-full">
         
         <SearchForm 
           onResults={(results) => {

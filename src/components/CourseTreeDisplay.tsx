@@ -44,7 +44,7 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
 
   if (nodes.length === 0) {
     return (
-      <div className="text-center py-12 bg-gray-50 rounded-lg">
+      <div className="text-center py-12 bg-gray-50 rounded-lg w-full md:w-2/3 self-center">
         <h3 className="text-lg font-semibold text-gray-700 mb-4">
           Popular Searches
         </h3>
@@ -63,7 +63,7 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
   }
 
   return (
-    <div className="bg-gray-50 rounded-lg p-6">
+    <div className="bg-gray-50 rounded-lg p-6 w-full md:w-2/3 self-center">
       <h2 className="text-xl font-semibold mb-4 text-gray-800">Search Results</h2>
       <div className="font-mono space-y-1 text-sm">
         {nodes.map(node => (

@@ -33,18 +33,18 @@ function SearchForm({ onResults, onError }: SearchFormProps) {
   }
 
   return (
-    <form onSubmit={handleSearch} className="flex gap-4 mb-8 items-center">
+    <form onSubmit={handleSearch} className="flex gap-4 mb-8 items-center w-full md:w-1/2 self-center">
       <input
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Enter search term..."
-        className="flex-1 px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+        className=" flex-1 px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent self-center"
       />
       <button 
         type="submit" 
         disabled={loading} 
-        className="px-6 py-3 bg-primary hover:bg-purple-600 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors disabled:cursor-not-allowed"
+        className="px-6 py-3 bg-primary hover:bg-purple-600 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors disabled:cursor-not-allowed self-center"
       >
         {loading ? 'Searching...' : 'Search'}
       </button>
