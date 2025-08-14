@@ -95,9 +95,9 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
   }
 
   return (
-    <div className="bg-gray-50 rounded-lg p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold text-gray-800">Search Results</h2>
+    <div className="bg-gray-50 rounded-lg p-6 md:w-2/3 self-center divide-y divide-gray-300">
+      <div className="flex justify-between items-center mb-4  py-2.5 ">
+        <h2 className="text-xl font-semibold text-gray-800 py-2">Search Results</h2>
         <span className="text-sm text-gray-600 bg-white px-3 py-1 rounded-full border">
           {parentCount} {parentCount === 1 ? 'module' : 'modules'} found
         </span>

@@ -16,11 +16,11 @@ function CourseItemCard({ node, hasChildren, isExpanded, onToggle }: CourseItemC
       className={`${
         isParent 
           ? 'bg-primary text-white p-5 rounded font-semibold hover:bg-purple-600' 
-          : 'text-gray-700 hover:bg-gray-100 px-3 py-1'
+          : 'text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-2'
       } rounded transition-all duration-300 transform ${
         hasChildren ? 'cursor-pointer' : 'cursor-default'
       } ${
-        node.depth > 0 ? 'ml-4 border-l-2 border-gray-200 pl-3 animate-slide-in' : ''
+        node.depth > 0 ? 'px-3 animate-slide-in' : ''
       }`}
     >
       <div className="flex items-center">
