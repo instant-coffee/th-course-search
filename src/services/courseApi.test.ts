@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { searchCourseTree } from './courseApi.ts';
-import { RESPONSE } from './stubbedResponse.ts';
+import { MODULE13 } from './stubbedResponse.ts';
 
 // Mock the fetch function
 const mockFetch = vi.fn();
@@ -15,8 +15,8 @@ describe('searchCourseTree', () => {
   it('should return stubbed response data', async () => {
     const result = await searchCourseTree('test query');
     
-    expect(result).toEqual(RESPONSE);
-    expect(result).toHaveLength(RESPONSE.length);
+    expect(result).toEqual(MODULE13);
+    expect(result).toHaveLength(MODULE13.length);
     expect(result[0]).toHaveProperty('id');
     expect(result[0]).toHaveProperty('name');
     expect(result[0]).toHaveProperty('parent_id');
@@ -44,14 +44,14 @@ describe('searchCourseTree', () => {
   it('should handle empty query string', async () => {
     const result = await searchCourseTree('');
     
-    expect(result).toEqual(RESPONSE);
+    expect(result).toEqual(MODULE13);
   });
 
   it('should handle special characters in query', async () => {
     const specialQuery = 'test & <script>alert("xss")</script>';
     const result = await searchCourseTree(specialQuery);
     
-    expect(result).toEqual(RESPONSE);
+    expect(result).toEqual(MODULE13);
   });
 
   // Tests for when we switch back to real API

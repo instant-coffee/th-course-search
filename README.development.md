@@ -153,3 +153,12 @@ No search performed + no results = renders nothing
 Search performed + no results = shows "No results found"
 Has results = shows results regardless of search state
 
+Updated Popular Searches Based on Returned API Data:
+Analysis Results:
+Based on the coursetree data, I identified the most frequently occurring terms:
+
+"Question" - Most frequent (Question 13.1, 13.2, 13.3, etc.)
+"Module" - Major organizational units (Module 13: Chemical Kinetics)
+"Chemical" - Core subject matter (Chemical Kinetics)
+"Kinetics" - Specific topic that appears frequently
+"Assignment" - Common search target (Reading Assignment, Homework Assignment)

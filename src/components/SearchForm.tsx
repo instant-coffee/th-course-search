@@ -39,7 +39,7 @@ function SearchForm({ onResults, onError }: SearchFormProps) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Enter search term..."
-        className="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+        className="flex-1 px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
       />
       <button 
         type="submit" 
