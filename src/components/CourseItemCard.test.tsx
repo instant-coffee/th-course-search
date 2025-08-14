@@ -72,9 +72,7 @@ describe('CourseItemCard', () => {
     const container = screen.getByText('Nested Course Item').parentElement;
     expect(container).toHaveClass(
       'text-gray-700', 
-      'dark:text-gray-300', 
       'hover:bg-gray-100', 
-      'dark:hover:bg-gray-700', 
       'px-2', 
       'py-1', 
       'rounded', 
@@ -86,7 +84,7 @@ describe('CourseItemCard', () => {
     render(<CourseItemCard node={mockNestedTreeNode} />);
     
     const depthSpan = screen.getByText('--');
-    expect(depthSpan).toHaveClass('text-gray-400', 'dark:text-gray-500');
+    expect(depthSpan).toHaveClass('text-gray-400');
   });
 
   it('renders parent nodes with primary background styling', () => {

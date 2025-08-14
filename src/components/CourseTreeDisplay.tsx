@@ -1,5 +1,14 @@
+import { useState, useEffect } from 'react';
 import CourseItemCard from './CourseItemCard.tsx';
 import type { TreeNode } from '../types.ts';
+
+const POPULAR_SEARCHES = [
+  "Question",
+  "Module", 
+  "Chemical",
+  "Kinetics",
+  "Assignment"
+];
 
 interface CourseTreeDisplayProps {
   nodes: TreeNode[];
@@ -7,21 +16,55 @@ interface CourseTreeDisplayProps {
 }
 
 function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
+  const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    if (!hasSearched && nodes.length === 0) {
+      const interval = setInterval(() => {
+        setIsVisible(false);
+        
+        setTimeout(() => {
+          setCurrentSearchIndex((prev) => (prev + 1) % POPULAR_SEARCHES.length);
+          setIsVisible(true);
+        }, 500); // Half second fade out before changing
+      }, 3000); // Change every 3 seconds
+
+      return () => clearInterval(interval);
+    }
+  }, [hasSearched, nodes.length]);
+
   if (nodes.length === 0 && hasSearched) {
     return (
-      <div className="text-gray-500 dark:text-gray-400 text-center py-8 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <div className="text-gray-500 text-center py-8 bg-gray-50 rounded-lg">
         No results found.
       </div>
     );
   }
 
   if (nodes.length === 0) {
-    return null;
+    return (
+      <div className="text-center py-12 bg-gray-50 rounded-lg">
+        <h3 className="text-lg font-semibold text-gray-700 mb-4">
+          Popular Searches
+        </h3>
+        <div className="text-2xl font-light text-gray-600 h-8 flex items-center justify-center">
+          <span 
+            className={`transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+          >
+            "{POPULAR_SEARCHES[currentSearchIndex]}"
+          </span>
+        </div>
+        <p className="text-sm text-gray-500 mt-4">
+          Try searching for one of these terms above
+        </p>
+      </div>
+    );
   }
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-      <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200">Search Results</h2>
+    <div className="bg-gray-50 rounded-lg p-6">
+      <h2 className="text-xl font-semibold mb-4 text-gray-800">Search Results</h2>
       <div className="font-mono space-y-1 text-sm">
         {nodes.map(node => (
           <CourseItemCard key={node.item.id} node={node} />

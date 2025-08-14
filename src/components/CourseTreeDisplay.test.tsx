@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, act } from '@testing-library/react';
 import CourseTreeDisplay from './CourseTreeDisplay.tsx';
 import type { TreeNode } from '../types.ts';
 
@@ -17,10 +17,21 @@ const mockTreeNodes: TreeNode[] = [
 ];
 
 describe('CourseTreeDisplay', () => {
-  it('renders nothing when no results and no search performed', () => {
-    const { container } = render(<CourseTreeDisplay nodes={[]} hasSearched={false} />);
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  it('shows popular searches when no results and no search performed', () => {
+    render(<CourseTreeDisplay nodes={[]} hasSearched={false} />);
     
-    expect(container.firstChild).toBeNull();
+    expect(screen.getByText('Popular Searches')).toBeInTheDocument();
+    expect(screen.getByText('"Question"')).toBeInTheDocument();
+    expect(screen.getByText('Try searching for one of these terms above')).toBeInTheDocument();
   });
 
   it('shows "No results found" when no results but search was performed', () => {
@@ -51,12 +62,36 @@ describe('CourseTreeDisplay', () => {
     const noResultsDiv = screen.getByText('No results found.');
     expect(noResultsDiv).toHaveClass(
       'text-gray-500',
-      'dark:text-gray-400', 
       'text-center',
       'py-8',
       'bg-gray-50',
-      'dark:bg-gray-800',
       'rounded-lg'
     );
+  });
+
+  it('cycles through popular search terms', async () => {
+    render(<CourseTreeDisplay nodes={[]} hasSearched={false} />);
+    
+    // Should start with "Question"
+    expect(screen.getByText('"Question"')).toBeInTheDocument();
+    
+    // Fast-forward time to trigger the next search term
+    await act(async () => {
+      vi.advanceTimersByTime(3500); // 3 seconds + 0.5 second fade out
+    });
+    
+    // Should now show "Module"
+    expect(screen.getByText('"Module"')).toBeInTheDocument();
+  });
+
+  it('stops cycling when component unmounts', () => {
+    const { unmount } = render(<CourseTreeDisplay nodes={[]} hasSearched={false} />);
+    
+    expect(screen.getByText('"Question"')).toBeInTheDocument();
+    
+    unmount();
+    
+    // Should not throw any errors after unmounting
+    vi.advanceTimersByTime(10000);
   });
 });
