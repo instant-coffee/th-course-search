@@ -18,8 +18,38 @@ interface CourseTreeDisplayProps {
 function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
   const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
+  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
   
   const parentCount = nodes.filter(node => node.depth === 0).length;
+
+  function toggleExpanded(itemId: number) {
+    setExpandedItems(prev => {
+      const newExpanded = new Set(prev);
+      if (newExpanded.has(itemId)) {
+        newExpanded.delete(itemId);
+      } else {
+        newExpanded.add(itemId);
+      }
+      return newExpanded;
+    });
+  }
+
+  function shouldShowNode(node: TreeNode): boolean {
+    if (node.depth === 0) return true; // Always show parent nodes
+    
+    // For child nodes, check if any ancestor is expanded
+    let current = nodes.find(n => n.item.id === node.item.parent_id);
+    while (current) {
+      if (!expandedItems.has(current.item.id)) {
+        return false;
+      }
+      if (current.depth === 0) break;
+      current = nodes.find(n => n.item.id === current!.item.parent_id);
+    }
+    return true;
+  }
+
+  const visibleNodes = nodes.filter(shouldShowNode);
 
   useEffect(() => {
     if (!hasSearched && nodes.length === 0) {
@@ -73,9 +103,21 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
         </span>
       </div>
       <div className="font-mono space-y-1 text-sm">
-        {nodes.map(node => (
-          <CourseItemCard key={node.item.id} node={node} />
-        ))}
+        {visibleNodes.map(node => {
+          const hasChildren = nodes.some(n => n.item.parent_id === node.item.id);
+          const isExpanded = expandedItems.has(node.item.id);
+          
+          return (
+            <div key={node.item.id}>
+              <CourseItemCard 
+                node={node} 
+                hasChildren={hasChildren}
+                isExpanded={isExpanded}
+                onToggle={() => toggleExpanded(node.item.id)}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

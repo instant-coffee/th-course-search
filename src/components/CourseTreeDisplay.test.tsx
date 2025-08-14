@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 import CourseTreeDisplay from './CourseTreeDisplay.tsx';
 import type { TreeNode } from '../types.ts';
 
@@ -45,7 +45,8 @@ describe('CourseTreeDisplay', () => {
     
     expect(screen.getByText('Search Results')).toBeInTheDocument();
     expect(screen.getByText('Test Course 1')).toBeInTheDocument();
-    expect(screen.getByText('Test Course 2')).toBeInTheDocument();
+    // Test Course 2 is a child node (depth 1) and won't show until parent is expanded
+    expect(screen.queryByText('Test Course 2')).not.toBeInTheDocument();
     expect(screen.getByText('1 module found')).toBeInTheDocument();
   });
 
@@ -54,7 +55,8 @@ describe('CourseTreeDisplay', () => {
     
     expect(screen.getByText('Search Results')).toBeInTheDocument();
     expect(screen.getByText('Test Course 1')).toBeInTheDocument();
-    expect(screen.getByText('Test Course 2')).toBeInTheDocument();
+    // Test Course 2 is a child node (depth 1) and won't show until parent is expanded
+    expect(screen.queryByText('Test Course 2')).not.toBeInTheDocument();
     expect(screen.getByText('1 module found')).toBeInTheDocument();
   });
 
@@ -119,5 +121,21 @@ describe('CourseTreeDisplay', () => {
     render(<CourseTreeDisplay nodes={singleParentNode} hasSearched={true} />);
     
     expect(screen.getByText('1 module found')).toBeInTheDocument();
+  });
+
+  it('shows child nodes when parent is expanded', () => {
+    render(<CourseTreeDisplay nodes={mockTreeNodes} hasSearched={true} />);
+    
+    // Initially only parent is visible
+    expect(screen.getByText('Test Course 1')).toBeInTheDocument();
+    expect(screen.queryByText('Test Course 2')).not.toBeInTheDocument();
+    
+    // Click on parent to expand
+    const parentElement = screen.getByText('Test Course 1').parentElement?.parentElement;
+    fireEvent.click(parentElement!);
+    
+    // Now child should be visible
+    expect(screen.getByText('Test Course 1')).toBeInTheDocument();
+    expect(screen.getByText('Test Course 2')).toBeInTheDocument();
   });
 });
