@@ -18,6 +18,8 @@ interface CourseTreeDisplayProps {
 function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
   const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
+  
+  const parentCount = nodes.filter(node => node.depth === 0).length;
 
   useEffect(() => {
     if (!hasSearched && nodes.length === 0) {
@@ -63,8 +65,13 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
   }
 
   return (
-    <div className="bg-gray-50 rounded-lg p-6 w-full md:w-2/3 self-center">
-      <h2 className="text-xl font-semibold mb-4 text-gray-800">Search Results</h2>
+    <div className="bg-gray-50 rounded-lg p-6">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold text-gray-800">Search Results</h2>
+        <span className="text-sm text-gray-600 bg-white px-3 py-1 rounded-full border">
+          {parentCount} {parentCount === 1 ? 'module' : 'modules'} found
+        </span>
+      </div>
       <div className="font-mono space-y-1 text-sm">
         {nodes.map(node => (
           <CourseItemCard key={node.item.id} node={node} />

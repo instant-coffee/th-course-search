@@ -6,7 +6,7 @@ describe('Navigation', () => {
   it('renders navigation with app title', () => {
     render(<Navigation />);
     
-    expect(screen.getByText('TH Course Search')).toBeInTheDocument();
+    expect(screen.getByText('Top Hat University')).toBeInTheDocument();
   });
 
   it('renders navigation items', () => {
@@ -47,6 +47,6 @@ describe('Navigation', () => {
     render(<Navigation />);
     
     const nav = screen.getByRole('navigation');
-    expect(nav).toHaveClass('bg-gray-800');
+    expect(nav).toHaveClass('bg-purple');
   });
 });

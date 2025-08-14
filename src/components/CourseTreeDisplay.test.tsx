@@ -46,6 +46,7 @@ describe('CourseTreeDisplay', () => {
     expect(screen.getByText('Search Results')).toBeInTheDocument();
     expect(screen.getByText('Test Course 1')).toBeInTheDocument();
     expect(screen.getByText('Test Course 2')).toBeInTheDocument();
+    expect(screen.getByText('1 module found')).toBeInTheDocument();
   });
 
   it('renders search results even when hasSearched is false (edge case)', () => {
@@ -54,6 +55,7 @@ describe('CourseTreeDisplay', () => {
     expect(screen.getByText('Search Results')).toBeInTheDocument();
     expect(screen.getByText('Test Course 1')).toBeInTheDocument();
     expect(screen.getByText('Test Course 2')).toBeInTheDocument();
+    expect(screen.getByText('1 module found')).toBeInTheDocument();
   });
 
   it('applies correct styling for no results state', () => {
@@ -93,5 +95,29 @@ describe('CourseTreeDisplay', () => {
     
     // Should not throw any errors after unmounting
     vi.advanceTimersByTime(10000);
+  });
+
+  it('displays correct parent count tally', () => {
+    const multiParentNodes: TreeNode[] = [
+      { item: { id: 1, name: 'Module 1', parent_id: 0 }, children: [], depth: 0 },
+      { item: { id: 2, name: 'Child 1', parent_id: 1 }, children: [], depth: 1 },
+      { item: { id: 3, name: 'Module 2', parent_id: 0 }, children: [], depth: 0 },
+      { item: { id: 4, name: 'Child 2', parent_id: 3 }, children: [], depth: 1 },
+    ];
+
+    render(<CourseTreeDisplay nodes={multiParentNodes} hasSearched={true} />);
+    
+    expect(screen.getByText('2 modules found')).toBeInTheDocument();
+  });
+
+  it('displays singular form for single module', () => {
+    const singleParentNode: TreeNode[] = [
+      { item: { id: 1, name: 'Module 1', parent_id: 0 }, children: [], depth: 0 },
+      { item: { id: 2, name: 'Child 1', parent_id: 1 }, children: [], depth: 1 },
+    ];
+
+    render(<CourseTreeDisplay nodes={singleParentNode} hasSearched={true} />);
+    
+    expect(screen.getByText('1 module found')).toBeInTheDocument();
   });
 });
