@@ -245,3 +245,22 @@ Implementation:
 - Sort during tree building before creating TreeNode objects
 - Maintains child order within each parent
 
+### Refactor `treeBuilder`
+
+#### Notable changes & why they help
+
+- No hidden mutation: Copy before sorting; freeze outputs (Object.freeze) to catch accidental downstream mutation.
+- Cycle detection: Prevents runaway recursion on bad data (real‑world saver).
+- Orphan policy: Make behavior explicit (attach to root / drop / keep).
+- Comparators: rootComparator and siblingComparator make ordering a caller choice. Defaults to your module‑first behavior, with a secondary stable name sort to avoid jitter when numbers tie.
+- Regex precompile + single pass extraction: Cuts small but measurable overhead on large lists.
+- Iterative flattenTree: Removes recursion depth risk and is typically faster in JS engines.
+- Types & immutability: readonly outputs and narrow helpers push correctness to compile time and make runtime bugs louder.
+
+##### Complexity & perf notes
+
+- Build: O(n) to index and group.
+- Sorting: O(r log r) for roots (and O(∑s_i log s_i) if sibling sorting is on).
+- Flatten: O(n), iterative, minimal allocations.
+- Cycle detection: O(n) DFS; can be toggled off if input is trusted (you can gate it behind an option if needed).
+
