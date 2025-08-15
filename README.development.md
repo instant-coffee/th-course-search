@@ -264,3 +264,13 @@ Implementation:
 - Flatten: O(n), iterative, minimal allocations.
 - Cycle detection: O(n) DFS; can be toggled off if input is trusted (you can gate it behind an option if needed).
 
+### Refactor `Course API`
+
+#### What I changed
+
+- Turned on API_BASE_URL and removed the stub return.
+- Added a normalized-query LRU cache (200 entries) so repeated searches are instant.
+- Added in‑flight de‑duplication so if two components ask for the same query at once, only one network call happens.
+- Added timeout + retry with jittered backoff (fetchWithRetries) for transient failures (429/5xx) to keep it resilient under load.
+- Added AbortController support (and merged signals) so you can cancel requests when the user keeps typing.
+- Exported clearCourseCache() and an optional prefetchCourseTree() helper.
