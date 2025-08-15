@@ -274,3 +274,36 @@ Implementation:
 - Added timeout + retry with jittered backoff (fetchWithRetries) for transient failures (429/5xx) to keep it resilient under load.
 - Added AbortController support (and merged signals) so you can cancel requests when the user keeps typing.
 - Exported clearCourseCache() and an optional prefetchCourseTree() helper.
+
+### Refactor `SearchForm`
+
+#### What changed (and why)
+
+- Introduced useQuery with queryKey: ['courseTree', activeQuery.toLowerCase()].
+- Only fetches on submit (preserves UX) using a separate activeQuery state.
+- React Query now handles:
+- request caching (staleTime/gcTime),
+- automatic request de-duplication per queryKey,
+- retries for transient errors,
+- cancellation via AbortSignal.
+- On data, we build and flatten the tree and call onResults.
+- On error, we call onError and clear results.
+- Button disabled state uses isFetching; added aria-busy and aria-live for a11y.
+
+#### Changes to API
+
+- Kept the live fetch minimal and leaned on React Query for caching/retry/dedupe.
+- Commented out manual:
+- LRU cache (now redundant),
+- in-flight request de-dupe (redundant),
+- custom mergeSignals/timeout/retry wrapper (React Query already retries and aborts),
+- prefetch utility (replaced by queryClient.prefetchQuery).
+
+``` ts
+//option to warm the cache
+queryClient.prefetchQuery({
+  queryKey: ['courseTree', 'lab'],
+  queryFn: ({ signal }) => searchCourseTree('lab', { signal }),
+  staleTime: 60_000,
+});
+```
