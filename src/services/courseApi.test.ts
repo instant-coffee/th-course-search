@@ -1,80 +1,89 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { searchCourseTree } from './courseApi.ts';
-import { RESPONSE } from './stubbedResponse.ts';
+import { searchCourseTree } from './courseApi';
+import type { CourseItem } from '../types';
 
-// Mock the fetch function
+// Mock the fetch function globally
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
-describe('searchCourseTree', () => {
+function mockFetchSuccess(payload: unknown) {
+  mockFetch.mockResolvedValue({
+    ok: true,
+    json: async () => payload,
+  } as Response);
+}
+
+function mockFetchFailure(status = 500) {
+  mockFetch.mockResolvedValue({
+    ok: false,
+    status,
+  } as unknown as Response);
+}
+
+describe('searchCourseTree (live API client)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    console.log = vi.fn(); // Mock console.log to avoid noise in tests
   });
 
-  it('should return stubbed response data', async () => {
-    const result = await searchCourseTree('test query');
-    
-    expect(result).toEqual(RESPONSE);
-    expect(result).toHaveLength(RESPONSE.length);
-    expect(result[0]).toHaveProperty('id');
-    expect(result[0]).toHaveProperty('name');
-    expect(result[0]).toHaveProperty('parent_id');
+  it('returns [] and does not call fetch when query length < minLength (default=2)', async () => {
+    const out = await searchCourseTree('a'); // length 1
+    expect(out).toEqual([]);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it('should log the search query', async () => {
-    const testQuery = 'chemistry lab';
-    await searchCourseTree(testQuery);
-    
-    expect(console.log).toHaveBeenCalledWith('🚀 ~ searchCourseTree ~ query:', testQuery);
+  it('respects custom minLength option and skips fetch', async () => {
+    const out = await searchCourseTree('abc', { minLength: 4 });
+    expect(out).toEqual([]);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it('should return valid CourseItem structure', async () => {
-    const result = await searchCourseTree('test');
-    
-    result.forEach(item => {
-      expect(item).toMatchObject({
-        id: expect.any(Number),
-        name: expect.any(String),
-        parent_id: expect.any(Number)
-      });
-    });
+  it('encodes query and calls the expected URL', async () => {
+    const data: CourseItem[] = [];
+    mockFetchSuccess(data);
+
+    const query = 'test query with spaces & symbols';
+    await searchCourseTree(query);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const calledUrl = (mockFetch.mock.calls[0]?.[0] as string) ?? '';
+    expect(calledUrl).toBe(
+      `https://coursetreesearch-service-sandbox.dev.tophat.com/?query=${encodeURIComponent(query.trim())}`
+    );
   });
 
-  it('should handle empty query string', async () => {
-    const result = await searchCourseTree('');
-    
-    expect(result).toEqual(RESPONSE);
+  it('passes the AbortSignal through to fetch', async () => {
+    mockFetchSuccess([]);
+    const controller = new AbortController();
+    await searchCourseTree('valid', { signal: controller.signal });
+    const fetchInit = (mockFetch.mock.calls[0]?.[1] as RequestInit) ?? {};
+    expect(fetchInit.signal).toBe(controller.signal);
   });
 
-  it('should handle special characters in query', async () => {
-    const specialQuery = 'test & <script>alert("xss")</script>';
-    const result = await searchCourseTree(specialQuery);
-    
-    expect(result).toEqual(RESPONSE);
+  it('filters the payload to valid CourseItem objects via type guard', async () => {
+    const payload = [
+      { id: 1, name: 'A', parent_id: 0 }, // valid
+      { id: 2, name: 'B', parent_id: 1 }, // valid
+      { id: 'x', name: 'bad', parent_id: 0 }, // invalid id
+      { id: 3, name: 123, parent_id: 0 }, // invalid name
+      { id: 4, parent_id: 0 }, // missing name
+    ];
+    mockFetchSuccess(payload);
+
+    const out = await searchCourseTree('ok');
+    expect(out).toEqual< CourseItem[] >([
+      { id: 1, name: 'A', parent_id: 0 },
+      { id: 2, name: 'B', parent_id: 1 },
+    ]);
   });
 
-  // Tests for when we switch back to real API
-  describe('Real API Integration (when enabled)', () => {
-    it('should make correct API call with encoded query', () => {
-      // This test documents expected behavior when switching back to real API
-      const query = 'test query with spaces';
-      const expectedUrl = 'https://coursetreesearch-service-sandbox.dev.tophat.com/?query=test%20query%20with%20spaces';
-      
-      expect(encodeURIComponent(query)).toBe('test%20query%20with%20spaces');
-      expect(`https://coursetreesearch-service-sandbox.dev.tophat.com/?query=${encodeURIComponent(query)}`).toBe(expectedUrl);
-    });
+  it('returns [] if the response JSON is not an array', async () => {
+    mockFetchSuccess({ message: 'not an array' });
+    const out = await searchCourseTree('ok');
+    expect(out).toEqual([]);
+  });
 
-    it('should handle API error responses', async () => {
-      // Mock implementation for testing error handling
-      const mockSearchWithError = async () => {
-        const response = { ok: false, status: 500 };
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-      };
-
-      await expect(mockSearchWithError()).rejects.toThrow('HTTP error! status: 500');
-    });
+  it('throws on non-OK HTTP responses', async () => {
+    mockFetchFailure(503);
+    await expect(searchCourseTree('server down')).rejects.toThrow('HTTP 503');
   });
 });

@@ -87,13 +87,15 @@ Following requirements for hierarchical display:
 
 ## TailwindCSS Integration (2025-01-13)
 
-### What We Added
+### What Was Added
+
 - **TailwindCSS Setup**: Imported Tailwind via `@import "tailwindcss"` in App.css
 - **Custom Theme Colors**: Added primary purple (#934af4), pink (#E5166B), and green (#08D493) theme colors
 - **Dark Mode Toggle**: State-managed theme switching with React hooks
 - **Responsive Design**: Utility-first responsive layout with Tailwind classes
 
-### What We Updated
+### What Was Updated
+
 - **App Component**: Replaced custom CSS with Tailwind utility classes
 - **CourseTreeDisplay**: Enhanced with dark mode support and improved visual hierarchy
 - **Styling System**: Migrated from custom CSS to Tailwind's utility-first approach
@@ -101,12 +103,15 @@ Following requirements for hierarchical display:
 ### Implementation Decisions & Coding Style
 
 #### 1. Utility-First CSS Approach
+
 **Decision**: Replaced custom CSS classes with Tailwind utilities
 **Reason**: Better maintainability, consistent design system, and smaller bundle size
 **Reference**: [Tailwind Utility-First](https://tailwindcss.com/docs/utility-first)
 
 #### 2. Dark Mode Implementation
+
 **Decision**: Used class-based dark mode with React state management
+
 ```typescript
 useEffect(() => {
   if (darkMode) {
@@ -116,20 +121,24 @@ useEffect(() => {
   }
 }, [darkMode]);
 ```
+
 **Reason**: Provides instant theme switching without page reload
 **Reference**: [Tailwind Dark Mode](https://tailwindcss.com/docs/dark-mode)
 
 #### 3. Custom Theme Integration
+
 **Decision**: Used `@theme` directive to define brand colors
 **Reason**: Maintains design consistency while leveraging Tailwind's color system
 **Reference**: [Tailwind Theme Configuration](https://tailwindcss.com/docs/theme)
 
 #### 4. Accessibility Considerations
+
 **Decision**: Added focus states, proper contrast ratios, and transition animations
 **Reason**: Ensures usability across different user needs and preferences
 **Reference**: [WCAG Color Contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html)
 
 ### Next Steps
+
 - [ ] Test with real API endpoint
 - [ ] Add loading spinners
 - [ ] Implement search result filtering
@@ -139,7 +148,7 @@ useEffect(() => {
 
 ### NOTES
 
-### Changes Made:
+### Changes Made
 
 - Added `hasSearched` prop to `CourseTreeDisplay` component
 - Updated `App.tsx` to track search state and pass it down
@@ -307,3 +316,23 @@ queryClient.prefetchQuery({
   staleTime: 60_000,
 });
 ```
+
+#### Test Updates
+
+#### What the new tests cover (and why)
+
+- Skips fetch for short queries
+  - Ensures we return [] and do not hit the network when query.length < minLength (default 2 or custom).
+  - Prevents “chattiness” as users type.
+- Correct URL encoding
+  - Verifies the query is encodeURIComponent’d and appended to the expected base URL.
+- AbortSignal propagation
+  - Asserts the signal provided to searchCourseTree is the same one passed into fetch.
+  - This is critical for canceling stale requests from React Query.
+- Type guard filtering
+  - Mocks a mixed payload (valid + invalid shapes).
+  - Ensures only valid { id:number, name:string, parent_id:number } items are returned — avoids poisoning cache.
+- Non-array safety
+  - If the API returns something unexpected (object/string), we return [] gracefully.
+- Error on non-OK
+  - Confirms HTTP {status} errors throw, which is what React Query expects for retry & error states.
