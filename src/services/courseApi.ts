@@ -1,5 +1,14 @@
 import type { CourseItem } from '../types.ts';
 
+// Runtime type guards to safely narrow unknown JSON to CourseItem
+type UnknownRecord = Record<string, unknown>;
+const isRecord = (v: unknown): v is UnknownRecord => typeof v === 'object' && v !== null;
+const isCourseItem = (v: unknown): v is CourseItem =>
+  isRecord(v) &&
+  typeof v.id === 'number' &&
+  typeof v.parent_id === 'number' &&
+  typeof v.name === 'string';
+
 // This module is intentionally thin:
 // - Fetching + minimal validation happen here.
 // - Caching, retries, request de-dup, and cancellation are managed by React Query in the UI layer.
@@ -100,10 +109,8 @@ export async function searchCourseTree(
   const data = (await res.json()) as unknown;
   if (!Array.isArray(data)) return [];
 
-  // Narrow to CourseItem-like objects
-  const safe: CourseItem[] = (data as any[]).filter(
-    (d) => d && typeof d.id === 'number' && typeof d.parent_id === 'number' && typeof d.name === 'string'
-  );
+  // Narrow to CourseItem via a proper type guard (no `any[]` casts)
+  const safe: CourseItem[] = data.filter(isCourseItem);
   return safe;
 }
 

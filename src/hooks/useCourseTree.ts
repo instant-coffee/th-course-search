@@ -37,10 +37,11 @@ export function useCourseTree(
 ): UseQueryResult<CourseItem[], Error> & { effectiveQuery: string } {
   // Normalize once so queryKey aligns with API normalization
   const normalized = query.trim().toLowerCase();
-  const debounced = mode === 'typeahead' ? useDebouncedValue(normalized, debounceMs) : normalized;
-  const effectiveQuery = debounced;
+  const debounced = useDebouncedValue(normalized, debounceMs)
+  const effectiveQuery = mode === 'typeahead' ? debounced : normalized;
 
-  const enabled = effectiveQuery.length >= minLength && (mode === 'typeahead' || mode === 'submit');
+  // Fetch only when we have enough characters
+  const enabled = effectiveQuery.length >= minLength
 
   const result = useQuery<CourseItem[], Error>({
     queryKey: ['courseTree', effectiveQuery],
