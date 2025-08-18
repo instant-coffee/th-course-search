@@ -36,10 +36,6 @@ function InlineErrorMessage({ id = 'search-error', message, onRetry, isRetrying 
             {isRetrying ? 'Retrying…' : 'Try Again'}
           </button>
         )}
-        <span className="text-sm text-red-700">
-          {message}
-          Tip: searching for <code className="rounded bg-red-100 px-1 py-0.5">error</code> returns an empty result.
-        </span>
       </div>
     </div>
   );
