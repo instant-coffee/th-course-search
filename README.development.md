@@ -2,7 +2,7 @@
 
 ## Initial Implementation (2025-01-13)
 
-### What We Added
+### What Was Added
 
 - **Core Application Structure**: React 19.1 + TypeScript + Vite SPA
 - **Type Definitions**: `CourseItem` and `TreeNode` interfaces in `/src/types.ts`
@@ -12,7 +12,7 @@
 - **Main App**: Search form and state management in `/src/App.tsx`
 - **Styling**: Clean, accessible UI styles in `/src/App.css`
 
-### What We Updated
+### What Was Updated
 
 - **API Endpoint**: Removed `/treesearch` path per TopHat update (was causing 404 errors)
 - **Import Statements**: Added `type` imports for TypeScript's `verbatimModuleSyntax` compliance
