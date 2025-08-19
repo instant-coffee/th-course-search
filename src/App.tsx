@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import Navigation from './components/Navigation.tsx';
 import SearchForm from './components/SearchForm.tsx';
 import CourseTreeDisplay from './components/CourseTreeDisplay.tsx';
@@ -10,17 +10,25 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
 
+  const handleResults = useCallback((newResults: TreeNode[]) => {
+    setResults(newResults);
+    setHasSearched(true);
+  }, []);
+
+  const handleError = useCallback((newError: string | null) => {
+    setError(newError);
+  }, []);
+
+  const memoizedResults = useMemo(() => results, [results]);
+
   return (
     <div className="min-h-screen bg-white text-gray-900 w-screen">
       <Navigation />
       <div className="px-4 py-6 sm:px-6 lg:px-8 flex flex-col w-full">
         
         <SearchForm 
-          onResults={(results) => {
-            setResults(results);
-            setHasSearched(true);
-          }} 
-          onError={setError} 
+          onResults={handleResults}
+          onError={handleError} 
         />
 
         {error && (
@@ -29,7 +37,7 @@ function App() {
           </div>
         )}
         
-        <CourseTreeDisplay nodes={results} hasSearched={hasSearched} />
+        <CourseTreeDisplay nodes={memoizedResults} hasSearched={hasSearched} />
       </div>
     </div>
   );

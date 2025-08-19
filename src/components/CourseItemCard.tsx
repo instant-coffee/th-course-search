@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { TreeNode } from '../types.ts';
 
 interface CourseItemCardProps {
@@ -7,7 +8,7 @@ interface CourseItemCardProps {
   onToggle: () => void;
 }
 
-function CourseItemCard({ node, hasChildren, isExpanded, onToggle }: CourseItemCardProps) {
+const CourseItemCard = memo(function CourseItemCard({ node, hasChildren, isExpanded, onToggle }: CourseItemCardProps) {
   const isParent = node.depth === 0;
 
   return (
@@ -37,6 +38,6 @@ function CourseItemCard({ node, hasChildren, isExpanded, onToggle }: CourseItemC
       </div>
     </div>
   );
-}
+});
 
 export default CourseItemCard;
