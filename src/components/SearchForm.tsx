@@ -44,12 +44,13 @@ function InlineErrorMessage({ id = 'search-error', message, onRetry, isRetrying 
 
 function SearchForm({ onResults, onError }: SearchFormProps) {
   const [query, setQuery] = useState('');
-  const [activeQuery, setActiveQuery] = useState(''); // set on submit only
+  // const [activeQuery, setActiveQuery] = useState(''); // set on submit only
   const MIN_LEN = 2;
 
-  const { data, isFetching, isError, error, refetch, isRefetching } = useCourseTree(activeQuery, {
-    mode: 'submit',
+  const { data, isFetching, isError, error, refetch, isRefetching } = useCourseTree(query, {
+    mode: 'typeahead',
     minLength: MIN_LEN,
+    debounceMs: 300,
     staleTime: 60_000,
     gcTime: 5 * 60_000,
     retry: 2,
@@ -71,26 +72,26 @@ function SearchForm({ onResults, onError }: SearchFormProps) {
     }
   }, [isError, error, onError, onResults]);
 
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const q = query.trim();
-    if (q.length < MIN_LEN) {
-      onError(`Please enter at least ${MIN_LEN} characters.`);
-      onResults([]);
-      return;
-    }
-    onError(null);
-    setActiveQuery(q); // triggers the React Query fetch
-  }
+  // function handleSearch(e: React.FormEvent) {
+  //   e.preventDefault();
+  //   const q = query.trim();
+  //   if (q.length < MIN_LEN) {
+  //     onError(`Please enter at least ${MIN_LEN} characters.`);
+  //     onResults([]);
+  //     return;
+  //   }
+  //   onError(null);
+  //   setActiveQuery(q); // triggers the React Query fetch
+  // }
 
   return (
     <>
-      <form onSubmit={handleSearch} className="flex gap-4 mb-8 items-center w-full md:w-1/2 self-center" aria-busy={isFetching}>
+      <form onSubmit={(e) => e.preventDefault()} className="flex gap-4 mb-8 items-center w-full md:w-1/2 self-center" aria-busy={isFetching}>
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Enter search term..."
+          placeholder="Start typing to search…"
           className=" flex-1 px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent self-center"
           aria-label="Search query"
           aria-invalid={isError}
@@ -98,7 +99,7 @@ function SearchForm({ onResults, onError }: SearchFormProps) {
         />
         <button
           type="submit"
-          disabled={isFetching}
+          disabled={true}
           className="px-6 py-3 bg-primary hover:bg-purple-600 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors disabled:cursor-not-allowed self-center"
           aria-live="polite"
         >
@@ -117,6 +118,6 @@ function SearchForm({ onResults, onError }: SearchFormProps) {
       )}
     </>
   );
-}
+};
 
 export default SearchForm;

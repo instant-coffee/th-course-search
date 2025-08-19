@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo, useCallback } from 'react';
 
 const navigation = [
   { name: 'Home', href: '/', current: true },
@@ -9,13 +9,13 @@ function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(' ');
 }
 
-function Navigation() {
+const Navigation = memo(function Navigation() {
   const [currentRoute, setCurrentRoute] = useState('/');
 
-  function handleNavClick(href: string) {
+  const handleNavClick = useCallback((href: string) => {
     setCurrentRoute(href);
     // In a real app, this would use React Router or similar
-  }
+  }, []);
 
   return (
     <nav className="bg-purple">
@@ -46,6 +46,6 @@ function Navigation() {
       </div>
     </nav>
   );
-}
+});
 
 export default Navigation;

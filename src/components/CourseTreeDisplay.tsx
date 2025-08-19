@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo, useMemo, useCallback } from 'react';
 import CourseItemCard from './CourseItemCard.tsx';
 import type { TreeNode } from '../types.ts';
 
@@ -15,14 +15,14 @@ interface CourseTreeDisplayProps {
   hasSearched: boolean;
 }
 
-function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
+const CourseTreeDisplay = memo(function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
   const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
   
-  const parentCount = nodes.filter(node => node.depth === 0).length;
+  const parentCount = useMemo(() => nodes.filter(node => node.depth === 0).length, [nodes]);
 
-  function toggleExpanded(itemId: number) {
+  const toggleExpanded = useCallback((itemId: number) => {
     setExpandedItems(prev => {
       const newExpanded = new Set(prev);
       if (newExpanded.has(itemId)) {
@@ -32,9 +32,9 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
       }
       return newExpanded;
     });
-  }
+  }, []);
 
-  function shouldShowNode(node: TreeNode): boolean {
+  const shouldShowNode = useCallback((node: TreeNode): boolean => {
     if (node.depth === 0) return true; // Always show parent nodes
     
     // For child nodes, check if any ancestor is expanded
@@ -47,9 +47,9 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
       current = nodes.find(n => n.item.id === current!.item.parent_id);
     }
     return true;
-  }
+  }, [nodes, expandedItems]);
 
-  const visibleNodes = nodes.filter(shouldShowNode);
+  const visibleNodes = useMemo(() => nodes.filter(shouldShowNode), [nodes, shouldShowNode]);
 
   useEffect(() => {
     if (!hasSearched && nodes.length === 0) {
@@ -121,6 +121,6 @@ function CourseTreeDisplay({ nodes, hasSearched }: CourseTreeDisplayProps) {
       </div>
     </div>
   );
-}
+});
 
 export default CourseTreeDisplay;
